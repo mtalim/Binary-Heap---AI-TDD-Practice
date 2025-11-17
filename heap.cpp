@@ -19,7 +19,12 @@ private:
      * Called "sift" because node moves up the tree until it reaches the correct level, as in a sieve.
      */
     void sift_up(int index) {
-        // Implementation needed
+        int parent_index = (index - 1) / 2;
+        while (data[index] > data[parent_index]) {
+            std::swap(data[index], data[parent_index]);
+            index = parent_index;
+            parent_index = (index - 1) / 2;
+        }
     }
 
 
@@ -52,8 +57,13 @@ public:
     /**
      * Add a new key to the heap (a.k.a. push).
      */
-    void insert(T value) {
-        // Implementation needed
+    bool insert(const T &value) {
+        if (currentSize == capacity) return false;
+
+        data[currentSize] = value;
+        sift_up(currentSize++);
+
+        return true;
     }
 
     /**
@@ -87,8 +97,12 @@ public:
     /**
      * Create a heap out of given array of elements.
      */
-    void heapify(const T data[]) {
+    void heapify(const T data[], size_t len) {
         // Implementation needed
+        assert(capacity >= len && "Provided data is too large to fit in this heap.");
+
+        for (auto i = 0; i < len; ++i)
+            this->insert(data[i]);
     }
 
     /**
@@ -146,8 +160,11 @@ public:
         for (size_t i = 0; i < currentSize; ++i) {
             size_t left = 2 * i + 1;
             size_t right = 2 * i + 2;
-            if (left < currentSize && data[i] < data[left]) return false;
-            if (right < currentSize && data[i] < data[right]) return false;
+            if ((left < currentSize && data[i] < data[left]) ||
+                (right < currentSize && data[i] < data[right])) {
+                    std::cout<< '[' << i << ']' << data[i] << " L:" << data[left] << " R:" << data[right] << std::endl;
+                    return false;
+                }
         }
         return true;
     }
@@ -171,7 +188,8 @@ void test_find_max() {
     int buffer[TEST_HEAP_CAPACITY];
     MaxHeap<int> h(buffer, TEST_HEAP_CAPACITY);
     int arr[] = {5, 3, 8, 1, 9, 2};
-    h.heapify(arr); // Assumes heapify is implemented enough to put 9 at root
+    h.heapify(arr, 6); // Assumes heapify is implemented enough to put 9 at root
+    assert(h.is_valid_max_heap());
     assert(h.find_max() == 9 && "Test find_max: did not find expected maximum");
     std::cout << "test_find_max passed.\n";
 }
@@ -193,7 +211,7 @@ void test_delete_max_and_replace() {
     int buffer[TEST_HEAP_CAPACITY];
     MaxHeap<int> h(buffer, TEST_HEAP_CAPACITY);
     int arr[] = {5, 3, 8, 1, 9, 2};
-    h.heapify(arr);
+    h.heapify(arr, 6);
     size_t initialSize = h.size();
 
     h.delete_max();
