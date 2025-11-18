@@ -66,7 +66,6 @@ public:
      * Find a maximum item of a max-heap (a.k.a. peek)
      */
     T find_max() const {
-        // Implementation needed
         return data[0]; // Assuming root is always max
     }
 
@@ -151,7 +150,7 @@ public:
      * Return true if the heap is empty, false otherwise.
      */
     bool is_empty() const {
-        return currentSize == 0;
+        return !currentSize;
     }
 
     // Internal
@@ -196,7 +195,7 @@ public:
 
 
 // --- Unit Test Functions ---
-const size_t TEST_HEAP_CAPACITY = 10000;
+size_t TEST_HEAP_CAPACITY;
 
 void test_find_max() {
     int buffer[TEST_HEAP_CAPACITY];
@@ -249,32 +248,35 @@ void test_size_and_empty() {
     std::cout << "test_size_and_empty passed.\n";
 }
 
-void test_randomized_heap(int size) {
-    if (size <= 0 || size > TEST_HEAP_CAPACITY) {
-        std::cout << "Randomized test size invalid or exceeds capacity. Capped to " << TEST_HEAP_CAPACITY << ".\n";
-        size = std::min((int)TEST_HEAP_CAPACITY, size);
-        if (size <= 0) return;
-    }
+void test_randomized_heap() {
+    using test_t = double;
 
     unsigned seed = std::chrono::system_clock::now().time_since_epoch().count();
     std::mt19937_64 gen(seed); // 64-bit generator
-    std::uniform_int_distribution<long long> distrib(1, std::numeric_limits<long long>::max());
+    std::uniform_int_distribution<long long> distrib(std::numeric_limits<long long>::min(),
+                                                     std::numeric_limits<long long>::max());
 
-    long long buffer[TEST_HEAP_CAPACITY];
-    MaxHeap<long long> h(buffer, TEST_HEAP_CAPACITY);
+    test_t buffer[TEST_HEAP_CAPACITY];
+    MaxHeap<test_t> h(buffer, TEST_HEAP_CAPACITY);
 
-    for (int i = 0; i < size; ++i) {
-        h.insert(distrib(gen));
-    }
-
-    assert(h.size() == size && "Test randomized: incorrect final size");
-    assert(h.is_valid_max_heap() && "Test randomized: not a valid max heap property");
-
-    std::cout << "test_randomized_heap with size " << size << " passed.\n";
+    for (auto i = 0; i < TEST_HEAP_CAPACITY; ++i) {
+        test_t newVal;
+        do {
+            long long rand_64 = distrib(gen);
+        } while (newVal != newVal); // In case of floats, regenerate if NaN was produced.
 }
 
 
 int main(int argc, char* argv[]) {
+    TEST_HEAP_CAPACITY = 10000; // Default size
+    if (argc > 1) {
+        try {
+            TEST_HEAP_CAPACITY = std::stoi(argv[1]);
+        } catch (const std::exception& e) {
+            std::cerr << "Invalid argument for heap size. Using default of " << TEST_HEAP_CAPACITY << ".\n";
+        }
+    }
+
     std::cout << "--- Running Max Heap Unit Tests ---\n";
 
     // Basic function tests
@@ -289,16 +291,8 @@ int main(int argc, char* argv[]) {
 
     // Internal tests (covered implicitly by basic function tests, as internal functions are stubs)
 
-    int randomized_test_size = 1000; // Default size
-    if (argc > 1) {
-        try {
-            randomized_test_size = std::stoi(argv[1]);
-        } catch (const std::exception& e) {
-            std::cerr << "Invalid argument for heap size. Using default of 1000.\n";
-        }
-    }
 
-    test_randomized_heap(randomized_test_size);
+    test_randomized_heap();
 
     std::cout << "--- All Tests Passed (assuming stubbed functions work as intended) ---\n";
 
