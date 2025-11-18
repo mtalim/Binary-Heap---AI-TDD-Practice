@@ -18,12 +18,13 @@ private:
      * Move a node up in the tree, as long as needed; used to restore heap condition after insertion.
      * Called "sift" because node moves up the tree until it reaches the correct level, as in a sieve.
      */
-    void sift_up(int index) {
-        int parent_index = (index - 1) / 2;
-        while (data[index] > data[parent_index]) {
+    void sift_up(size_t index) {
+        while (true) {
+            size_t parent_index = (static_cast<int>(index) - 1) / 2;
+            if (data[parent_index] >= data[index]) break;
+
             std::swap(data[index], data[parent_index]);
             index = parent_index;
-            parent_index = (index - 1) / 2;
         }
     }
 
@@ -31,8 +32,23 @@ private:
     /**
      * Move a node down in the tree, similar to sift-up; used to restore heap condition after deletion or replacement.
      */
-    void sift_down(int index) {
-        // Implementation needed
+    void sift_down(size_t index) {
+        while (true) {
+            size_t child_index = index;
+            size_t left_index = (index * 2) + 1;
+            if (left_index < currentSize) {
+                if (data[child_index] < data[left_index])
+                    child_index = left_index;
+                size_t right_index = (index * 2) + 2;
+                if (right_index < currentSize && data[child_index] < data[right_index])
+                    child_index = right_index;
+            }
+
+            if (data[index] >= data[child_index]) break;
+
+            std::swap(data[index], data[child_index]);
+            index = child_index;
+        }
     }
 
 public:
@@ -70,9 +86,9 @@ public:
      * Return the node of maximum value from a max heap after removing it from the heap (a.k.a. pop).
      */
     T extract_max() {
-        // Implementation needed
         T maxVal = data[0];
-        // Swap root with last, decrease size, sift_down(0)
+        data[0] = data[--currentSize];
+        sift_down(0);
         return maxVal;
     }
 
