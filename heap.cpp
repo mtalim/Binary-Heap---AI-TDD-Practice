@@ -87,8 +87,7 @@ public:
      */
     T extract_max() {
         T maxVal = data[0];
-        data[0] = data[--currentSize];
-        sift_down(0);
+        delete_max();
         return maxVal;
     }
 
@@ -96,17 +95,16 @@ public:
      * Remove the root node of a max heap.
      */
     void delete_max() {
-        // Implementation needed
-        // Swap root with last, decrease size, sift_down(0)
+        replace(data[--currentSize]);
     }
 
     /**
      * Pop root and push a new key. This is more efficient than a pop followed by a push,
      * since it only needs to balance once, not twice, and is appropriate for fixed-size heaps.
      */
-    void replace(T newValue) {
-        // Implementation needed
-        // Replace root (data[0]) with newValue, sift_down(0)
+    void replace(T newVal) {
+        data[0] = newVal;
+        sift_down(0);
     }
 
     // Creation
