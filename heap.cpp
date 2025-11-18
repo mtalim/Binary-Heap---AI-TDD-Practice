@@ -168,6 +168,19 @@ public:
         // Implementation needed
     }
 
+
+    /**
+     * In-place sort an array in ascending order.
+     */
+    static void heapsort(T data[], size_t len) {
+        MaxHeap<T> heap(data, len);
+        heap.heapify(data, len);
+
+        for (auto i = len - 1; i > 0; --i) {
+            data[i] = heap.extract_max();
+        }
+    }
+
     // Helper for testing
     bool is_valid_max_heap() const {
         for (size_t i = 0; i < currentSize; ++i) {
@@ -248,7 +261,7 @@ void test_size_and_empty() {
     std::cout << "test_size_and_empty passed.\n";
 }
 
-void test_randomized_heap() {
+void test_randomized_heapsort() {
     using test_t = double;
 
     unsigned seed = std::chrono::system_clock::now().time_since_epoch().count();
@@ -257,13 +270,20 @@ void test_randomized_heap() {
                                                      std::numeric_limits<long long>::max());
 
     test_t buffer[TEST_HEAP_CAPACITY];
-    MaxHeap<test_t> h(buffer, TEST_HEAP_CAPACITY);
-
-    for (auto i = 0; i < TEST_HEAP_CAPACITY; ++i) {
-        test_t newVal;
+    for (auto &data : buffer) {
         do {
             long long rand_64 = distrib(gen);
-        } while (newVal != newVal); // In case of floats, regenerate if NaN was produced.
+            data = *reinterpret_cast<test_t*>(&rand_64);
+        } while (data != data); // In case of floats, regenerate if NaN was produced.
+    }
+
+    MaxHeap<test_t>::heapsort(buffer, TEST_HEAP_CAPACITY);
+
+    for (auto i = 0; i < TEST_HEAP_CAPACITY-1; ++i) {
+        assert(buffer[i] < buffer[i+1] && "Test heapsort: not sorted");
+    }
+
+    std::cout << "test_randomized_heapsort with size " << TEST_HEAP_CAPACITY << " passed.\n";
 }
 
 
@@ -292,7 +312,7 @@ int main(int argc, char* argv[]) {
     // Internal tests (covered implicitly by basic function tests, as internal functions are stubs)
 
 
-    test_randomized_heap();
+    test_randomized_heapsort();
 
     std::cout << "--- All Tests Passed (assuming stubbed functions work as intended) ---\n";
 
